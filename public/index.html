@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Digital Clock</title>
+  <style>
+    :root {
+      --bg-dark: #0a0a0f;
+      --bg-light: #f0f0f5;
+      --text-dark: #ffffff;
+      --text-light: #1a1a1a;
+      --primary: #ff0055;
+      --secondary: #00d2ff;
+      --accent: #ffcc00;
+      --glass-dark: rgba(255, 255, 255, 0.05);
+      --glass-light: rgba(0, 0, 0, 0.05);
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      transition: background 0.5s, color 0.5s;
+      background: var(--bg-dark);
+      color: var(--text-dark);
+    }
+
+    body[data-theme="light"] {
+      background: var(--bg-light);
+      color: var(--text-light);
+    }
+
+    .container {
+      text-align: center;
+      padding: 2rem;
+      border-radius: 20px;
+      backdrop-filter: blur(10px);
+      background: var(--glass-dark);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.3);
+      transition: background 0.5s, box-shadow 0.5s;
+    }
+
+    body[data-theme="light"] .container {
+      background: var(--glass-light);
+      box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .digital-segments {
+      font-size: 5rem;
+      font-weight: bold;
+      letter-spacing: 0.1em;
+      margin-bottom: 1rem;
+      color: var(--primary);
+      text-shadow: 0 0 20px var(--primary), 0 0 40px var(--secondary);
+      animation: glowPulse 2s infinite alternate;
+      transition: font-size 0.3s;
+    }
+
+    @keyframes glowPulse {
+      from { text-shadow: 0 0 10px var(--primary), 0 0 20px var(--secondary); }
+      to { text-shadow: 0 0 20px var(--secondary), 0 0 40px var(--accent); }
+    }
+
+    .date-display {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+      opacity: 0.8;
+    }
+
+    .time-format {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1rem 0;
+    }
+
+    .format-btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: linear-gradient(45deg, var(--primary), var(--secondary));
+      color: white;
+      font-weight: bold;
+      transition: transform 0.2s;
+    }
+
+    .format-btn:hover {
+      transform: scale(1.1);
+    }
+
+    .format-btn.active {
+      background: var(--accent);
+      color: var(--text-light);
+    }
+
+    .controls {
+      margin-top: 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .font-slider {
+      width: 100px;
+    }
+
+    .theme-toggle {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      cursor: pointer;
+      background: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      transition: transform 0.3s;
+    }
+
+    .theme-toggle:hover {
+      transform: rotate(20deg);
+    }
+
+    .theme-label {
+      margin-left: 0.5rem;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body data-theme="dark">
+  <div class="container">
+    <div class="digital-segments">
+      <div class="clock-display" id="clock">00:00:00</div>
+    </div>
+    <div class="date-display" id="date"></div>
+    
+    <div class="time-format">
+      <button class="format-btn active" id="format24">24 Hour</button>
+      <button class="format-btn" id="format12">12 Hour</button>
+    </div>
+    
+    <div class="controls">
+      <div class="font-size-control">
+        <label for="fontSlider">Size:</label>
+        <input type="range" id="fontSlider" class="font-slider" min="2" max="8" value="5" step="0.1">
+      </div>
+      
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <button class="theme-toggle" id="themeToggle">🌙</button>
+        <span class="theme-label" id="themeLabel">Dark Mode</span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const clock = document.getElementById('clock');
+    const dateDisplay = document.getElementById('date');
+    const format24 = document.getElementById('format24');
+    const format12 = document.getElementById('format12');
+    const fontSlider = document.getElementById('fontSlider');
+    const themeToggle = document.getElementById('themeToggle');
+    const themeLabel = document.getElementById('themeLabel');
+    let is24Hour = true;
+
+    function updateClock() {
+      const now = new Date();
+      let hours = now.getHours();
+      let minutes = now.getMinutes();
+      let seconds = now.getSeconds();
+      
+      let session = '';
+      if (!is24Hour) {
+        session = hours >= 12 ? ' PM' : ' AM';
+        hours = hours % 12 || 12;
+      }
+      
+      clock.textContent = 
+        String(hours).padStart(2, '0') + ':' +
+        String(minutes).padStart(2, '0') + ':' +
+        String(seconds).padStart(2, '0') + session;
+      
+      const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+      dateDisplay.textContent = now.toLocaleDateString(undefined, options);
+    }
+
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    format24.addEventListener('click', () => {
+      is24Hour = true;
+      format24.classList.add('active');
+      format12.classList.remove('active');
+    });
+
+    format12.addEventListener('click', () => {
+      is24Hour = false;
+      format12.classList.add('active');
+      format24.classList.remove('active');
+    });
+
+    fontSlider.addEventListener('input', () => {
+      clock.style.fontSize = fontSlider.value + 'rem';
+    });
+
+    themeToggle.addEventListener('click', () => {
+      const currentTheme = document.body.getAttribute('data-theme');
+      if (currentTheme === 'dark') {
+        document.body.setAttribute('data-theme', 'light');
+        themeToggle.textContent = '☀️';
+        themeLabel.textContent = 'Light Mode';
+      } else {
+        document.body.setAttribute('data-theme', 'dark');
+        themeToggle.textContent = '🌙';
+        themeLabel.textContent = 'Dark Mode';
+      }
+    });
+  </script>
+</body>
+</html>
